@@ -1,0 +1,58 @@
+<view class="page">
+  <!-- 概览 KPI 区域 -->
+  <view class="section">
+    <view class="kpi-grid">
+      <view class="kpi-card" wx:for="{{kpiList}}" wx:key="key">
+        <view class="kpi-title">{{item.title}}</view>
+        <view class="kpi-value">{{item.value}}</view>
+        <view class="kpi-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <view class="text-muted mt-sm">最后更新：{{overview.lastUpdated}}</view>
+  </view>
+
+  <!-- 平台卡片列表 -->
+  <view class="section">
+    <view class="section-title">监控平台</view>
+    <view class="platform-list">
+      <navigator class="platform-card" wx:for="{{platforms}}" wx:key="id"
+        url="/pages/platform/platform?platformId={{item.id}}">
+        <view class="platform-header flex-between">
+          <view class="platform-name">{{item.name}}</view>
+          <view class="badge {{item.riskBadgeClass}}">{{item.riskLabel}}</view>
+        </view>
+        <view class="platform-row flex-between mt-sm">
+          <view class="text-sub">24H 声量</view>
+          <view class="platform-number">{{item.totalMentions}}</view>
+        </view>
+        <view class="platform-row flex-between mt-sm">
+          <view class="text-sub">风险舆情</view>
+          <view class="platform-number">{{item.riskMentions}}</view>
+        </view>
+        <view class="platform-desc mt-sm text-ellipsis">{{item.desc}}</view>
+      </navigator>
+    </view>
+  </view>
+
+  <!-- 最新告警 -->
+  <view class="section">
+    <view class="section-title">最新告警</view>
+    <view wx:if="{{latestAlerts.length === 0}}" class="text-muted">当前暂无告警。</view>
+    <block wx:for="{{latestAlerts}}" wx:key="id">
+      <view class="card alert-card">
+        <view class="flex-between">
+          <view class="flex-row">
+            <view class="tag mr-sm">{{item.platformName}}</view>
+            <view class="badge {{item.riskBadgeClass}}">{{item.riskLevelText}}</view>
+          </view>
+          <view class="text-muted">{{item.time}}</view>
+        </view>
+        <view class="mt-sm alert-summary">{{item.summary}}</view>
+        <view class="mt-sm flex-between">
+          <view class="text-sub">客户：{{item.customerName}}</view>
+          <view class="status-text">{{item.status}}</view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

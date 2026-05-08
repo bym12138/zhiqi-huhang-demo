@@ -1,0 +1,34 @@
+@import "../../app.wxss";
+
+.platform-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.platform-number {
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.alert-card {
+  margin-top: 12rpx;
+}
+
+.alert-summary {
+  font-size: 24rpx;
+}
+
+.risk-card {
+  margin-top: 12rpx;
+}
+
+.risk-name {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.risk-tags {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}

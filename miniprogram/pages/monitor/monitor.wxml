@@ -1,0 +1,216 @@
+<wxs module="utils">
+  module.exports = {
+    formatNumber: function (num) {
+      if (num >= 10000) {
+        return (num / 10000).toFixed(1) + 'w';
+      } else if (num >= 1000) {
+        return (num / 1000).toFixed(1) + 'k';
+      }
+      return num || 0;
+    }
+  }
+</wxs>
+
+<view class="page-wrapper">
+  <view class="custom-navbar" style="padding-top: {{statusBarHeight}}px;">
+    <view class="navbar-content" style="height: {{navBarHeight}}px;">
+      <view class="navbar-left">
+        <view class="navbar-back" bindtap="onGoBack" wx:if="{{canGoBack}}">
+          <text class="back-icon">‹</text>
+        </view>
+      </view>
+      <view class="navbar-center">
+        <text class="navbar-icon">📊</text>
+        <text class="navbar-title">舆情监控</text>
+      </view>
+      <view class="navbar-right"></view>
+    </view>
+  </view>
+
+  <view class="navbar-placeholder" style="height: {{statusBarHeight + navBarHeight}}px;"></view>
+
+  <scroll-view class="scroll-container" style="height: calc(100vh - {{statusBarHeight + navBarHeight}}px);" scroll-y refresher-enabled refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
+    <view class="container">
+      <view class="keyword-card">
+        <view class="keyword-header">
+          <view class="keyword-info">
+            <text class="keyword-label">当前监控</text>
+            <view class="keyword-value {{hasKeyword ? '' : 'disabled'}}" bindtap="onShowKeywordPicker">
+              <text>#{{keyword}}</text>
+              <text class="keyword-arrow" wx:if="{{hasKeyword}}">▾</text>
+            </view>
+          </view>
+          <view class="keyword-status" wx:if="{{!accessDenied}}">
+            <view class="status-dot {{hasKeyword ? '' : 'idle'}}"></view>
+            <text class="status-text">{{hasKeyword ? '监控中' : '待分配'}}</text>
+          </view>
+        </view>
+        <view class="identity-strip" bindtap="onNavigateToMine">
+          <view class="identity-badge {{currentUser && currentUser.role === 'admin' ? 'admin' : ''}}">
+            <text>{{currentUser && currentUser.role === 'admin' ? '⭐ 管理员' : '🙂 普通用户'}}</text>
+          </view>
+          <view class="identity-action">
+            <text class="identity-action-text">监控设置</text>
+            <text class="identity-action-arrow">›</text>
+          </view>
+        </view>
+        <view class="keyword-meta">
+          <view class="crawl-time-list" wx:if="{{currentUser && currentUser.role === 'admin' && crawlTimes.length > 0}}">
+            <view class="crawl-time-row" wx:for="{{crawlTimes}}" wx:key="source">
+              <text class="crawl-time-name">{{item.name}}</text>
+              <text class="crawl-time-value">{{item.time}}</text>
+            </view>
+          </view>
+          <text wx:else>最新数据：{{lastCrawlTime}}</text>
+          <text wx:if="{{currentUser && currentUser.role === 'user'}}">已分配 {{keywordList.length}} / {{currentUser.keywordLimit}} 个关键词</text>
+        </view>
+        <view class="time-filter" wx:if="{{hasKeyword}}">
+          <view class="time-btn {{timeRange === item.value ? 'active' : ''}}" wx:for="{{timeRangeOptions}}" wx:key="value" bindtap="onTimeRangeChange" data-range="{{item.value}}">
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="state-card error" wx:if="{{accessDenied}}">
+        <text class="state-title">账号受限</text>
+        <text class="state-desc">{{accessDeniedMessage}}</text>
+      </view>
+
+      <view class="state-card" wx:elif="{{!hasKeyword}}">
+        <text class="state-title">暂无可用关键词</text>
+        <text class="state-desc">{{emptyKeywordMessage}}</text>
+      </view>
+
+      <block wx:else>
+        <view class="stats-section">
+          <view class="section-title">
+            <text class="title-icon">📈</text>
+            <text class="title-text">核心指标</text>
+          </view>
+          <view class="stats-grid">
+            <view class="stat-card total">
+              <text class="stat-icon">📝</text>
+              <text class="stat-value">{{utils.formatNumber(summary.total)}}</text>
+              <text class="stat-label">总舆情数</text>
+            </view>
+            <view class="stat-card positive">
+              <text class="stat-icon">😄</text>
+              <text class="stat-value">{{summary.positiveRate}}%</text>
+              <text class="stat-label">积极占比</text>
+            </view>
+            <view class="stat-card neutral">
+              <text class="stat-icon">🤔</text>
+              <text class="stat-value">{{summary.neutralRate}}%</text>
+              <text class="stat-label">中立占比</text>
+            </view>
+            <view class="stat-card negative">
+              <text class="stat-icon">😡</text>
+              <text class="stat-value">{{summary.negativeRate}}%</text>
+              <text class="stat-label">消极占比</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="emotion-section">
+          <view class="section-title">
+            <text class="title-icon">🎭</text>
+            <text class="title-text">情绪分布</text>
+          </view>
+          <view class="emotion-bar-container">
+            <view class="emotion-bar">
+              <view class="emotion-segment positive" style="width: {{summary.positiveRate + '%'}}"></view>
+              <view class="emotion-segment neutral" style="width: {{summary.neutralRate + '%'}}"></view>
+              <view class="emotion-segment negative" style="width: {{summary.negativeRate + '%'}}"></view>
+            </view>
+            <view class="emotion-legend">
+              <view class="legend-item">
+                <view class="legend-dot positive"></view>
+                <text class="legend-text">积极 {{summary.positiveCount}}</text>
+              </view>
+              <view class="legend-item">
+                <view class="legend-dot neutral"></view>
+                <text class="legend-text">中立 {{summary.neutralCount}}</text>
+              </view>
+              <view class="legend-item">
+                <view class="legend-dot negative"></view>
+                <text class="legend-text">消极 {{summary.negativeCount}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="platform-section">
+          <view class="section-title">
+            <text class="title-icon">📱</text>
+            <text class="title-text">平台概览</text>
+          </view>
+          <view class="platform-list">
+            <view class="platform-card" wx:for="{{platforms}}" wx:key="source" bindtap="onNavigateToPlatform" data-source="{{item.source}}">
+              <view class="platform-header">
+                <text class="platform-icon">{{item.icon}}</text>
+                <text class="platform-name">{{item.name}}</text>
+                <text class="platform-arrow">›</text>
+              </view>
+              <view class="platform-stats">
+                <view class="platform-stat">
+                  <text class="platform-stat-value">{{utils.formatNumber(item.total)}}</text>
+                  <text class="platform-stat-label">总数</text>
+                </view>
+                <view class="platform-stat">
+                  <text class="platform-stat-value positive-text">{{item.positiveRate}}%</text>
+                  <text class="platform-stat-label">积极率</text>
+                </view>
+                <view class="platform-stat">
+                  <text class="platform-stat-value negative-text">{{item.negativeCount}}</text>
+                  <text class="platform-stat-label">负面数</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="quick-entry-section">
+          <view class="section-title">
+            <text class="title-icon">🚀</text>
+            <text class="title-text">快捷入口</text>
+          </view>
+          <view class="quick-entry-grid">
+            <view class="quick-entry-btn" bindtap="onNavigateToPlatform" data-source="douyin">
+              <text class="entry-icon">🎵</text>
+              <text class="entry-text">抖音监控</text>
+            </view>
+            <view class="quick-entry-btn" bindtap="onNavigateToPlatform" data-source="rednote">
+              <text class="entry-icon">📕</text>
+              <text class="entry-text">小红书监控</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <view class="footer-space"></view>
+    </view>
+  </scroll-view>
+
+  <view class="keyword-picker-mask" wx:if="{{showKeywordPicker}}" bindtap="onHideKeywordPicker">
+    <view class="keyword-picker-panel" catchtap="onStopPropagation">
+      <view class="picker-header">
+        <text class="picker-title">选择监控关键词</text>
+        <view class="picker-close" bindtap="onHideKeywordPicker">✕</view>
+      </view>
+      <view class="picker-loading" wx:if="{{keywordLoading}}">
+        <text class="loading-text">加载中...</text>
+      </view>
+      <scroll-view class="picker-list" scroll-y wx:if="{{!keywordLoading}}">
+        <view class="picker-item {{keyword === item.keyword ? 'active' : ''}}" wx:for="{{keywordList}}" wx:key="keyword" bindtap="onSelectKeyword" data-keyword="{{item.keyword}}">
+          <view class="picker-item-left">
+            <text class="picker-item-name">#{{item.keyword}}</text>
+          </view>
+          <view class="picker-item-right">
+            <text class="picker-item-count" wx:if="{{item.count}}">{{item.count}}条</text>
+            <text class="picker-item-check" wx:if="{{keyword === item.keyword}}">✓</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

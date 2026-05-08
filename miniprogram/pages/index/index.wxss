@@ -1,0 +1,93 @@
+@import "../../app.wxss";
+
+.kpi-grid {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.kpi-card {
+  flex: 1;
+  margin-right: 16rpx;
+  border-radius: 18rpx;
+  background: #0b1020;
+  padding: 16rpx 18rpx;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.65);
+}
+
+.kpi-card:last-child {
+  margin-right: 0;
+}
+
+.kpi-title {
+  font-size: 24rpx;
+  color: #9ca3af;
+}
+
+.kpi-value {
+  margin-top: 8rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.kpi-desc {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #6b7280;
+}
+
+.platform-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.platform-card {
+  margin-bottom: 16rpx;
+  border-radius: 18rpx;
+  background: #0b1020;
+  padding: 16rpx 18rpx;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.6);
+}
+
+.platform-card:last-child {
+  margin-bottom: 0;
+}
+
+.platform-name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.platform-number {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.platform-desc {
+  font-size: 22rpx;
+  color: #9ca3af;
+}
+
+.alert-card {
+  margin-top: 12rpx;
+}
+
+.alert-summary {
+  font-size: 24rpx;
+}
+
+.status-text {
+  font-size: 22rpx;
+  color: #9ca3af;
+}
+
+/* 横向滚动在小屏幕下兼容 */
+@media (max-width: 750px) {
+  .kpi-grid {
+    flex-direction: column;
+  }
+  .kpi-card {
+    margin-right: 0;
+    margin-bottom: 12rpx;
+  }
+}

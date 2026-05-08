@@ -1,0 +1,100 @@
+<view class="page-wrapper">
+  <view class="custom-navbar" style="padding-top: {{statusBarHeight}}px;">
+    <view class="navbar-content" style="height: {{navBarHeight}}px;">
+      <view class="navbar-left">
+        <view class="navbar-back" bindtap="onGoBack" wx:if="{{canGoBack}}">
+          <text class="back-icon">‹</text>
+        </view>
+        <view class="navbar-home" bindtap="onGoHome" wx:else>
+          <text class="home-icon">🏠</text>
+        </view>
+      </view>
+      <view class="navbar-center">
+        <text class="navbar-icon">👤</text>
+        <text class="navbar-title">我的</text>
+      </view>
+      <view class="navbar-right"></view>
+    </view>
+  </view>
+
+  <view class="navbar-placeholder" style="height: {{statusBarHeight + navBarHeight}}px;"></view>
+
+  <scroll-view class="scroll-container" style="height: calc(100vh - {{statusBarHeight + navBarHeight}}px);" scroll-y>
+    <view class="container">
+      <view class="hero-card">
+        <view class="hero-main">
+          <view class="avatar-shell">
+            <view class="avatar">{{userAvatar}}</view>
+          </view>
+          <view class="hero-info">
+            <view class="hero-title">{{userName}}</view>
+            <view class="hero-subtitle">账号状态：{{statusLabel}}</view>
+            <view class="hero-openid" wx:if="{{maskedOpenid}}">OpenID：{{maskedOpenid}}</view>
+          </view>
+          <view class="role-chip">🙂 演示账号</view>
+        </view>
+      </view>
+
+      <view class="panel-card">
+        <view class="section-title">
+          <text class="title-icon">🔐</text>
+          <text class="title-text">关键词权限</text>
+        </view>
+        <view class="access-summary">
+          <view class="access-copy">
+            <view class="access-title" wx:if="{{assignedKeywords.length > 0}}">已分配 {{assignedKeywords.length}} 个关键词</view>
+            <view class="access-title" wx:else>当前还没有分配关键词</view>
+            <view class="access-desc" wx:if="{{assignedKeywords.length > 0}}">当前账号可访问下列演示关键词。</view>
+            <view class="access-desc" wx:else>公开版仅保留演示界面，不包含后台分配能力。</view>
+          </view>
+        </view>
+
+        <view class="keyword-grid" wx:if="{{assignedKeywords.length > 0}}">
+          <view class="keyword-pill" wx:for="{{assignedKeywords}}" wx:key="*this">#{{item}}</view>
+        </view>
+      </view>
+
+      <view class="panel-card">
+        <view class="section-title">
+          <text class="title-icon">⏱️</text>
+          <text class="title-text">监控频率</text>
+        </view>
+        <view class="setting-row">
+          <view class="setting-left">
+            <view class="setting-title">监听间隔</view>
+            <view class="setting-desc">间隔越短，监控越实时</view>
+          </view>
+          <picker mode="selector" range="{{intervalOptionsDisplay}}" value="{{intervalIndex}}" bindchange="onIntervalChange">
+            <view class="picker-value">每 {{intervalLabel}} ▾</view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="panel-card">
+        <view class="section-title">
+          <text class="title-icon">📡</text>
+          <text class="title-text">监控平台</text>
+        </view>
+        <view class="platform-list">
+          <view class="platform-row" wx:for="{{platformOptions}}" wx:key="id">
+            <view class="platform-info">
+              <view class="platform-emoji">{{item.id === 'douyin' ? '🎵' : item.id === 'rednote' ? '📕' : '📱'}}</view>
+              <view>
+                <view class="platform-name">{{item.name}}</view>
+                <view class="platform-desc">{{item.checked ? '已监听，参与首页与详情页统计' : '未授权，暂不参与统计'}}</view>
+              </view>
+            </view>
+            <view class="platform-status {{item.checked ? 'checked' : ''}}">{{item.checked ? '监听中' : '未授权'}}</view>
+          </view>
+        </view>
+        <view class="setting-tip">公开版仅展示平台开关与样式，不包含真实后台授权逻辑。</view>
+      </view>
+
+      <view class="action-bar">
+        <button class="save-btn" bindtap="onSaveConfig">保存配置</button>
+      </view>
+
+      <view class="footer-space"></view>
+    </view>
+  </scroll-view>
+</view>

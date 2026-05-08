@@ -1,0 +1,66 @@
+<view class="page">
+  <!-- 柱状图：各平台 24h 舆情量 -->
+  <view class="section">
+    <view class="section-title">平台舆情柱状图</view>
+
+    <view class="card chart-card">
+      <view class="chart-header">
+        <view class="chart-title">各平台 24 小时舆情量</view>
+        <view class="chart-sub">
+          监听间隔：每 {{intervalLabel}}
+        </view>
+      </view>
+
+      <view class="chart-body">
+        <!-- 注意 ec="{{ barEc }}" 要和 charts.js 中 data 对应 -->
+        <ec-canvas
+          id="mychart-dom-bar"
+          canvas-id="mychart-bar"
+          ec="{{ barEc }}"
+        ></ec-canvas>
+      </view>
+    </view>
+  </view>
+
+  <!-- 饼状图：风险 vs 无风险 -->
+  <view class="section">
+    <view class="section-title">风险舆情占比</view>
+
+    <view class="card chart-card">
+      <view class="chart-header">
+        <view class="chart-title">风险 vs 无风险</view>
+        <view class="chart-sub">
+          总量：{{riskSummary.total}} 条
+        </view>
+      </view>
+
+      <view class="chart-body">
+        <!-- 注意 ec="{{ pieEc }}" 要和 charts.js 中 data 对应 -->
+        <ec-canvas
+          id="mychart-dom-pie"
+          canvas-id="mychart-pie"
+          ec="{{ pieEc }}"
+        ></ec-canvas>
+      </view>
+    </view>
+  </view>
+
+  <!-- 下方：参与监控的平台 + 跳转列表 -->
+  <view class="section">
+    <view class="card">
+      <view class="chart-footer-title">当前参与监控的平台</view>
+
+      <view class="platform-tags">
+        <view class="tag" wx:for="{{platformStats}}" wx:key="id">
+          {{item.name}}
+        </view>
+      </view>
+
+      <view class="chart-footer-btn-area">
+        <button class="btn btn-plain" bindtap="goToList">
+          查看舆情列表页
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

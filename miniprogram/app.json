@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/monitor/monitor",
+    "pages/charts/charts",
+    "pages/index/index",
+    "pages/platform/platform",
+    "pages/mine/mine"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#050816",
+    "navigationBarTitleText": "舆情监控",
+    "navigationBarTextStyle": "white"
+  },
+  "sitemapLocation": "sitemap.json"
+}

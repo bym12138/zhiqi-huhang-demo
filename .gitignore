@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+miniprogram_npm/
+cloudfunctions/*/node_modules/
+project.private.config.json
+.claude/
+.vscode/
+.idea/
+*.local.json
+*.log
+dist/
+build/

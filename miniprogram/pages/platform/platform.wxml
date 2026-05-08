@@ -1,0 +1,70 @@
+<view class="page">
+  <view class="section">
+    <view class="card">
+      <view class="flex-between">
+        <view>
+          <view class="platform-title">{{platformInfo.name}} 平台监控</view>
+          <view class="text-sub mt-sm">监听间隔：每 {{intervalLabel}}</view>
+        </view>
+        <view class="{{platformInfo.riskBadgeClass}}">
+          {{platformInfo.riskLabel}}
+        </view>
+      </view>
+      <view class="flex-between mt-md">
+        <view class="flex-col">
+          <view class="text-sub">24H 总舆情</view>
+          <view class="platform-number">{{platformInfo.totalMentions}}</view>
+        </view>
+        <view class="flex-col">
+          <view class="text-sub">风险舆情</view>
+          <view class="platform-number">{{platformInfo.riskMentions}}</view>
+        </view>
+        <view class="flex-col">
+          <view class="text-sub">预估正向占比</view>
+          <view class="platform-number">{{platformInfo.positiveRatioText}}</view>
+        </view>
+      </view>
+      <view class="text-muted mt-md">{{platformInfo.desc}}</view>
+      <view wx:if="{{!isMonitored}}" class="text-muted mt-md">
+        当前平台未获授权，暂不参与首页和详情页统计。
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">该平台告警</view>
+    <view wx:if="{{alerts.length === 0}}" class="text-muted">当前暂无告警。</view>
+    <block wx:for="{{alerts}}" wx:key="id">
+      <view class="card alert-card">
+        <view class="flex-between">
+          <view class="badge {{item.riskBadgeClass}}">{{item.riskLevelText}}</view>
+          <view class="text-muted">{{item.time}}</view>
+        </view>
+        <view class="mt-sm alert-summary">{{item.summary}}</view>
+        <view class="mt-sm flex-between">
+          <view class="text-sub">客户：{{item.customerName}}</view>
+          <view class="status-text">{{item.status}}</view>
+        </view>
+        <view class="mt-sm text-muted">关键词：{{item.keyword}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="section">
+    <view class="section-title">该平台风险客户</view>
+    <view wx:if="{{riskCustomers.length === 0}}" class="text-muted">当前暂无风险客户。</view>
+    <block wx:for="{{riskCustomers}}" wx:key="id">
+      <view class="card risk-card">
+        <view class="flex-between">
+          <view class="risk-name">{{item.nickname}}</view>
+          <view class="{{item.riskBadgeClass}}">{{item.riskLevelText}}</view>
+        </view>
+        <view class="mt-sm text-sub">最近互动时间：{{item.lastInteraction}}</view>
+        <view class="risk-tags mt-sm">
+          <view class="tag" wx:for="{{item.tags}}" wx:key="*this">{{item}}</view>
+        </view>
+        <view class="mt-sm text-muted">跟进建议：{{item.contactHint}}</view>
+      </view>
+    </block>
+  </view>
+</view>
